@@ -1,0 +1,122 @@
+.cmp-portfolio {
+  --pf-accent: #2563eb;
+  --pf-surface: #ffffff;
+  --pf-border: #e5e7eb;
+  --pf-text: #111827;
+  --pf-muted: #4b5563;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+}
+
+.cmp-portfolio__header {
+  margin-bottom: 2rem;
+}
+
+.cmp-portfolio__title {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  color: var(--pf-text);
+  margin: 0 0 0.5rem;
+}
+
+.cmp-portfolio__subtitle {
+  color: var(--pf-muted);
+  max-width: 65ch;
+  margin: 0;
+}
+
+.cmp-portfolio__filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 2rem;
+}
+
+.cmp-portfolio__filter-btn {
+  padding: 0.5rem 1.125rem;
+  border: 1px solid var(--pf-border);
+  border-radius: 9999px;
+  background: var(--pf-surface);
+  color: var(--pf-text);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.cmp-portfolio__filter-btn.is-active,
+.cmp-portfolio__filter-btn:hover {
+  background: var(--pf-accent);
+  border-color: var(--pf-accent);
+  color: #ffffff;
+}
+
+.cmp-portfolio__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.5rem;
+}
+
+.cmp-portfolio__card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--pf-border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--pf-surface);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cmp-portfolio__card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08);
+}
+
+.cmp-portfolio__card.is-hidden {
+  display: none;
+}
+
+.cmp-portfolio__image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+}
+
+.cmp-portfolio__body {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.cmp-portfolio__badge {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--pf-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.cmp-portfolio__card-title {
+  margin: 0.5rem 0;
+  font-size: 1.25rem;
+  color: var(--pf-text);
+}
+
+.cmp-portfolio__summary {
+  color: var(--pf-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.cmp-portfolio__cta {
+  margin-top: 1rem;
+  font-weight: 600;
+  color: var(--pf-accent);
+  text-decoration: none;
+}
+
+.cmp-portfolio__cta:hover {
+  text-decoration: underline;
+}

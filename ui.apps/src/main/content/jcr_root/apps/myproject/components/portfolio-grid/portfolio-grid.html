@@ -1,0 +1,76 @@
+<sly data-sly-use.model="com.myproject.core.models.PortfolioGrid"
+     data-sly-use.templates="core/wcm/components/commons/v1/templates.html"
+     data-sly-use.clientLib="/libs/granite/sightly/templates/clientlib.html"/>
+
+<sly data-sly-call="${clientLib.css @ categories='myproject.components.portfolio-grid'}"/>
+
+<section data-sly-test="${!model.empty}"
+         id="${model.id}"
+         class="cmp-portfolio"
+         data-cmp-is="portfolio-grid"
+         aria-labelledby="${model.id}-heading">
+
+    <header class="cmp-portfolio__header">
+        <h2 data-sly-test="${model.sectionTitle}"
+            id="${model.id}-heading"
+            class="cmp-portfolio__title">
+            ${model.sectionTitle}
+        </h2>
+        <p data-sly-test="${model.sectionSubtitle}" class="cmp-portfolio__subtitle">
+            ${model.sectionSubtitle}
+        </p>
+    </header>
+
+    <div data-sly-test="${model.enableFilter}"
+         class="cmp-portfolio__filters"
+         role="tablist"
+         aria-label="Filter projects by category">
+        <button type="button"
+                class="cmp-portfolio__filter-btn is-active"
+                role="tab"
+                aria-selected="true"
+                data-filter="all">
+            ${model.allFilterLabel}
+        </button>
+        <sly data-sly-list.catKey="${model.categories}">
+            <button type="button"
+                    class="cmp-portfolio__filter-btn"
+                    role="tab"
+                    aria-selected="false"
+                    data-filter="${catKey}">
+                ${model.categories[catKey]}
+            </button>
+        </sly>
+    </div>
+
+    <div class="cmp-portfolio__grid" data-sly-list.item="${model.items}">
+        <article class="cmp-portfolio__card"
+                 data-category="${item.categoryKey}">
+            <div data-sly-test="${item.imagePath}" class="cmp-portfolio__media">
+                <img src="${item.imagePath @ context='uri'}"
+                     alt="${item.imageAlt}"
+                     loading="lazy"
+                     class="cmp-portfolio__image"/>
+            </div>
+            <div class="cmp-portfolio__body">
+                <span data-sly-test="${item.category}" class="cmp-portfolio__badge">
+                    ${item.category}
+                </span>
+                <h3 class="cmp-portfolio__card-title">${item.title}</h3>
+                <p data-sly-test="${item.summary}" class="cmp-portfolio__summary">
+                    ${item.summary}
+                </p>
+                <a data-sly-test="${item.resolvedCtaLink}"
+                   href="${item.resolvedCtaLink @ context='uri'}"
+                   target="${item.externalLink ? '_blank' : '_self'}"
+                   rel="${item.externalLink ? 'noopener noreferrer' : ''}"
+                   class="cmp-portfolio__cta">
+                    ${item.ctaLabel}
+                </a>
+            </div>
+        </article>
+    </div>
+</section>
+
+<sly data-sly-call="${clientLib.js @ categories='myproject.components.portfolio-grid'}"/>
+<sly data-sly-call="${templates.placeholder @ isEmpty = model.empty, classAppend = 'cmp-portfolio'}"/>
