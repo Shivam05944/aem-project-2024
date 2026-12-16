@@ -1,0 +1,29 @@
+<sly data-sly-use.model="com.myproject.core.models.SiteSearchModel"
+     data-sly-use.clientLib="/libs/granite/sightly/templates/clientlib.html"/>
+
+<sly data-sly-call="${clientLib.css @ categories='myproject.components.site-search'}"/>
+
+<section class="cmp-search"
+         data-cmp-is="site-search"
+         data-endpoint="${model.endpointUrl}"
+         data-limit="${model.resultsPerPage}">
+
+    <div class="cmp-search__bar">
+        <input type="search"
+               class="cmp-search__input"
+               placeholder="${model.placeholder}"
+               aria-label="${model.placeholder}"
+               autocomplete="off"/>
+        <button type="button" class="cmp-search__btn">Search</button>
+    </div>
+
+    <div class="cmp-search__status" aria-live="polite"></div>
+    <div class="cmp-search__results"></div>
+
+    <div class="cmp-search__pagination" hidden>
+        <button type="button" class="cmp-search__prev">Previous</button>
+        <button type="button" class="cmp-search__next">Next</button>
+    </div>
+</section>
+
+<sly data-sly-call="${clientLib.js @ categories='myproject.components.site-search'}"/>
