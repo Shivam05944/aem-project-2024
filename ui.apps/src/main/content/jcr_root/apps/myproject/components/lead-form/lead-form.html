@@ -1,0 +1,86 @@
+<sly data-sly-use.model="com.myproject.core.models.LeadFormModel"
+     data-sly-use.clientLib="/libs/granite/sightly/templates/clientlib.html"/>
+
+<sly data-sly-call="${clientLib.css @ categories='myproject.components.lead-form'}"/>
+
+<section id="${model.id}"
+         class="cmp-leadform"
+         data-cmp-is="lead-form"
+         data-endpoint="${model.endpointUrl}"
+         aria-labelledby="${model.id}-heading">
+
+    <header class="cmp-leadform__header">
+        <h2 id="${model.id}-heading" class="cmp-leadform__title">${model.heading}</h2>
+        <p data-sly-test="${model.subtitle}" class="cmp-leadform__subtitle">${model.subtitle}</p>
+    </header>
+
+    <div class="cmp-leadform__banner" role="alert" aria-live="polite" hidden></div>
+
+    <form class="cmp-leadform__form" novalidate>
+        <div class="cmp-leadform__grid">
+            <div class="cmp-leadform__field">
+                <label class="cmp-leadform__label" for="${model.id}-fullName">Full Name *</label>
+                <input id="${model.id}-fullName" name="fullName" type="text"
+                       class="cmp-leadform__input" required maxlength="100"
+                       aria-describedby="${model.id}-err-fullName"/>
+                <span id="${model.id}-err-fullName" class="cmp-leadform__error" data-error-for="fullName"></span>
+            </div>
+
+            <div class="cmp-leadform__field">
+                <label class="cmp-leadform__label" for="${model.id}-email">Work Email *</label>
+                <input id="${model.id}-email" name="email" type="email"
+                       class="cmp-leadform__input" required maxlength="150"
+                       aria-describedby="${model.id}-err-email"/>
+                <span id="${model.id}-err-email" class="cmp-leadform__error" data-error-for="email"></span>
+            </div>
+        </div>
+
+        <div class="cmp-leadform__grid">
+            <div class="cmp-leadform__field">
+                <label class="cmp-leadform__label" for="${model.id}-company">Company</label>
+                <input id="${model.id}-company" name="company" type="text"
+                       class="cmp-leadform__input" maxlength="100"
+                       aria-describedby="${model.id}-err-company"/>
+                <span id="${model.id}-err-company" class="cmp-leadform__error" data-error-for="company"></span>
+            </div>
+
+            <div class="cmp-leadform__field" data-sly-test="${model.topics.size > 0}">
+                <label class="cmp-leadform__label" for="${model.id}-topic">Topic</label>
+                <select id="${model.id}-topic" name="topic" class="cmp-leadform__input"
+                        aria-describedby="${model.id}-err-topic">
+                    <option value="">Choose a topic...</option>
+                    <sly data-sly-list.topic="${model.topics}">
+                        <option value="${topic.resolvedValue}">${topic.label}</option>
+                    </sly>
+                </select>
+                <span id="${model.id}-err-topic" class="cmp-leadform__error" data-error-for="topic"></span>
+            </div>
+        </div>
+
+        <div class="cmp-leadform__field">
+            <label class="cmp-leadform__label" for="${model.id}-message">Message *</label>
+            <textarea id="${model.id}-message" name="message" rows="4"
+                      class="cmp-leadform__input cmp-leadform__textarea" required
+                      aria-describedby="${model.id}-err-message"></textarea>
+            <span id="${model.id}-err-message" class="cmp-leadform__error" data-error-for="message"></span>
+        </div>
+
+        <!-- Hidden honeypot field for bot filtering -->
+        <div class="cmp-leadform__hp" aria-hidden="true">
+            <label for="${model.id}-website">Website</label>
+            <input id="${model.id}-website" name="website" type="text" tabindex="-1" autocomplete="off"/>
+        </div>
+
+        <div class="cmp-leadform__field cmp-leadform__consent">
+            <label class="cmp-leadform__checkbox-label">
+                <input type="checkbox" name="consent" required aria-describedby="${model.id}-err-consent"/>
+                <span>${model.consentLabel}</span>
+            </label>
+            <span id="${model.id}-err-consent" class="cmp-leadform__error" data-error-for="consent"></span>
+        </div>
+
+        <button type="submit" class="cmp-leadform__submit">${model.submitLabel}</button>
+    </form>
+</section>
+
+<sly data-sly-call="${clientLib.js @ categories='myproject.components.lead-form'}"/>
