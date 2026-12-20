@@ -3,11 +3,14 @@ package com.myproject.core.services.impl;
 import com.myproject.core.config.LeadFormConfig;
 import com.myproject.core.models.LeadSubmissionRequest;
 import com.myproject.core.models.LeadSubmissionResponse;
+import com.myproject.core.services.LeadEmailService;
 import com.myproject.core.services.LeadFormService;
+import com.myproject.core.services.LeadRepositoryService;
 import org.apache.commons.lang3.StringUtils;
 import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Modified;
+import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.metatype.annotations.Designate;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,10 +34,22 @@ public class LeadFormServiceImpl implements LeadFormService {
 
     private final Map<String, Deque<Long>> requestLog = new ConcurrentHashMap<>();
 
+    @Reference
+    private LeadRepositoryService leadRepositoryService;
+
+    @Reference
+    private LeadEmailService leadEmailService;
+
     private int maxMessageLength = 1500;
     private int rateWindowSeconds = 60;
     private int maxRequestsPerWindow = 5;
     private boolean enableHoneypot = true;
+    private boolean enableDatabaseSave = true;
+    private String dataSourceName = "myproject-leads-ds";
+    private boolean enableEmailNotification = true;
+    private String adminEmail = "";
+    private String fromEmail = "";
+    private boolean sendConfirmationEmail = false;
 
     @Activate
     @Modified
@@ -43,6 +58,12 @@ public class LeadFormServiceImpl implements LeadFormService {
         this.rateWindowSeconds = Math.max(10, config.rateWindowSeconds());
         this.maxRequestsPerWindow = Math.max(1, config.maxRequestsPerWindow());
         this.enableHoneypot = config.enableHoneypot();
+        this.enableDatabaseSave = config.enableDatabaseSave();
+        this.dataSourceName = StringUtils.trimToEmpty(config.dataSourceName());
+        this.enableEmailNotification = config.enableEmailNotification();
+        this.adminEmail = StringUtils.trimToEmpty(config.adminEmail());
+        this.fromEmail = StringUtils.trimToEmpty(config.fromEmail());
+        this.sendConfirmationEmail = config.sendConfirmationEmail();
         this.requestLog.clear();
     }
 
@@ -53,14 +74,13 @@ public class LeadFormServiceImpl implements LeadFormService {
             return LeadSubmissionResponse.error(400, "Invalid request payload.");
         }
 
-        // Silently succeed for bots that fill the hidden honeypot field
         if (enableHoneypot && StringUtils.isNotBlank(req.getWebsite())) {
             LOG.info("Honeypot triggered from IP {}; dropping submission.", clientIp);
             return LeadSubmissionResponse.ok(generateReferenceId(), successMessage);
         }
 
-        // In-memory limiter suits single-node / demo setups; use CDN/WAF or shared store across clusters
-        if (isRateLimited(StringUtils.defaultIfBlank(clientIp, "unknown"))) {
+        String safeIp = StringUtils.defaultIfBlank(clientIp, "unknown");
+        if (isRateLimited(safeIp)) {
             return LeadSubmissionResponse.error(429, "Too many submissions. Please wait a minute and try again.");
         }
 
@@ -70,12 +90,27 @@ public class LeadFormServiceImpl implements LeadFormService {
         }
 
         String referenceId = generateReferenceId();
-        // Production hook: forward to CRM webhook, queue, or MessageGatewayService email gateway
-        LOG.info("Lead accepted [ref={}]: topic='{}', companyPresent={}, emailDomain='{}'",
-                referenceId,
-                StringUtils.defaultIfBlank(req.getTopic(), "general"),
-                StringUtils.isNotBlank(req.getCompany()),
-                StringUtils.substringAfter(req.getEmail().trim(), "@"));
+
+        if (enableDatabaseSave) {
+            boolean saved = leadRepositoryService.saveLead(dataSourceName, referenceId, req, safeIp);
+            if (!saved) {
+                return LeadSubmissionResponse.error(500, "Unable to save your inquiry right now. Please try again later.");
+            }
+        }
+
+        if (enableEmailNotification) {
+            boolean emailSent = leadEmailService.sendLeadNotifications(
+                    referenceId, req, adminEmail, fromEmail, sendConfirmationEmail);
+
+            if (enableDatabaseSave) {
+                leadRepositoryService.markEmailSent(dataSourceName, referenceId, emailSent);
+            } else if (!emailSent) {
+                return LeadSubmissionResponse.error(500, "Unable to send your inquiry right now. Please try again later.");
+            }
+        }
+
+        LOG.info("Lead processed [ref={}]: dbSaved={}, emailAttempted={}",
+                referenceId, enableDatabaseSave, enableEmailNotification);
 
         return LeadSubmissionResponse.ok(referenceId, successMessage);
     }
